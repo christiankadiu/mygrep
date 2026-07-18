@@ -46,6 +46,10 @@ func run(args []string, stdout io.Writer, stderr io.Writer) int {
 }
 
 func formatMatches(matches []search.Match, options cli.Options) string {
+	if options.CountOnly {
+		return output.Count(matches)
+	}
+
 	if options.ShowLineNumbers {
 		return output.WithLineNumbers(matches)
 	}

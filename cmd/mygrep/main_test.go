@@ -148,6 +148,82 @@ func TestRunWithCaseInsensitiveInvertMatchFlags(t *testing.T) {
 	}
 }
 
+func TestRunWithCountOnlyFlag(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"-c", "hello", fixturePath(t, "basic.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "2\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithCountOnlyAndInvertMatchFlags(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"-c", "-v", "hello", fixturePath(t, "basic.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "2\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithCountOnlyAndCaseInsensitiveFlags(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"-c", "-i", "hello", fixturePath(t, "mixed-case.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "3\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithCountOnlyAndLineNumberFlags(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"-c", "-n", "hello", fixturePath(t, "basic.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "2\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
 func TestRunWithAbsentPattern(t *testing.T) {
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer

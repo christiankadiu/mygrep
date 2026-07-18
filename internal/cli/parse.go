@@ -18,6 +18,7 @@ type Options struct {
 	ShowLineNumbers bool
 	IgnoreCase      bool
 	InvertMatch     bool
+	CountOnly       bool
 }
 
 func Parse(args []string) (Config, error) {
@@ -34,6 +35,9 @@ parseFlags:
 			args = args[1:]
 		case "-v":
 			options.InvertMatch = true
+			args = args[1:]
+		case "-c":
+			options.CountOnly = true
 			args = args[1:]
 		default:
 			break parseFlags

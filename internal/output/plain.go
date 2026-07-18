@@ -27,3 +27,7 @@ func WithLineNumbers(matches []search.Match) string {
 
 	return builder.String()
 }
+
+func Count(matches []search.Match) string {
+	return fmt.Sprintf("%d\n", len(matches))
+}

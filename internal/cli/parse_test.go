@@ -30,6 +30,10 @@ func TestParse(t *testing.T) {
 	if got.Options.InvertMatch {
 		t.Fatal("InvertMatch = true, want false")
 	}
+
+	if got.Options.CountOnly {
+		t.Fatal("CountOnly = true, want false")
+	}
 }
 
 func TestParseLineNumberFlag(t *testing.T) {
@@ -57,6 +61,10 @@ func TestParseLineNumberFlag(t *testing.T) {
 	if got.Options.InvertMatch {
 		t.Fatal("InvertMatch = true, want false")
 	}
+
+	if got.Options.CountOnly {
+		t.Fatal("CountOnly = true, want false")
+	}
 }
 
 func TestParseCaseInsensitiveFlag(t *testing.T) {
@@ -80,6 +88,10 @@ func TestParseCaseInsensitiveFlag(t *testing.T) {
 	if got.Options.InvertMatch {
 		t.Fatal("InvertMatch = true, want false")
 	}
+
+	if got.Options.CountOnly {
+		t.Fatal("CountOnly = true, want false")
+	}
 }
 
 func TestParseInvertMatchFlag(t *testing.T) {
@@ -101,8 +113,27 @@ func TestParseInvertMatchFlag(t *testing.T) {
 	}
 }
 
+func TestParseCountOnlyFlag(t *testing.T) {
+	got, err := Parse([]string{"-c", "hello", "file.txt"})
+	if err != nil {
+		t.Fatalf("Parse returned error: %v", err)
+	}
+
+	if got.Pattern != "hello" {
+		t.Fatalf("Pattern = %q, want %q", got.Pattern, "hello")
+	}
+
+	if got.FilePath != "file.txt" {
+		t.Fatalf("FilePath = %q, want %q", got.FilePath, "file.txt")
+	}
+
+	if !got.Options.CountOnly {
+		t.Fatal("CountOnly = false, want true")
+	}
+}
+
 func TestParseCombinedFlags(t *testing.T) {
-	got, err := Parse([]string{"-n", "-i", "-v", "hello", "file.txt"})
+	got, err := Parse([]string{"-n", "-i", "-v", "-c", "hello", "file.txt"})
 	if err != nil {
 		t.Fatalf("Parse returned error: %v", err)
 	}
@@ -117,6 +148,10 @@ func TestParseCombinedFlags(t *testing.T) {
 
 	if !got.Options.InvertMatch {
 		t.Fatal("InvertMatch = false, want true")
+	}
+
+	if !got.Options.CountOnly {
+		t.Fatal("CountOnly = false, want true")
 	}
 }
 
