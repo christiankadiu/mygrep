@@ -110,6 +110,44 @@ func TestRunWithLineNumberAndCaseInsensitiveFlags(t *testing.T) {
 	}
 }
 
+func TestRunWithInvertMatchFlag(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"-v", "hello", fixturePath(t, "basic.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "ciao\npippo\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithCaseInsensitiveInvertMatchFlags(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"-i", "-v", "hello", fixturePath(t, "mixed-case.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "bye\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
 func TestRunWithAbsentPattern(t *testing.T) {
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer

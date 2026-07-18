@@ -37,7 +37,8 @@ func run(args []string, stdout io.Writer, stderr io.Writer) int {
 	}
 
 	matches := search.FindLines(lines, config.Pattern, search.Options{
-		IgnoreCase: config.Options.IgnoreCase,
+		IgnoreCase:  config.Options.IgnoreCase,
+		InvertMatch: config.Options.InvertMatch,
 	})
 	fmt.Fprint(stdout, formatMatches(matches, config.Options))
 

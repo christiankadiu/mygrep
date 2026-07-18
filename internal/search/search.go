@@ -3,7 +3,8 @@ package search
 import "strings"
 
 type Options struct {
-	IgnoreCase bool
+	IgnoreCase  bool
+	InvertMatch bool
 }
 
 func FindLines(lines []string, pattern string, options Options) []Match {
@@ -20,7 +21,12 @@ func FindLines(lines []string, pattern string, options Options) []Match {
 			haystack = strings.ToLower(line)
 		}
 
-		if strings.Contains(haystack, needle) {
+		matched := strings.Contains(haystack, needle)
+		if options.InvertMatch {
+			matched = !matched
+		}
+
+		if matched {
 			matches = append(matches, Match{
 				LineNumber: i + 1,
 				Text:       line,
