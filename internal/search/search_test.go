@@ -70,3 +70,42 @@ func TestFindLinesIsCaseSensitiveByDefault(t *testing.T) {
 		t.Fatalf("matches = %#v, want %#v", got, want)
 	}
 }
+
+func TestFindLinesInvertMatch(t *testing.T) {
+	lines := []string{
+		"ciao",
+		"hello world",
+		"pippo",
+		"hello again",
+	}
+
+	got := FindLines(lines, "hello", Options{InvertMatch: true})
+	want := []Match{
+		{LineNumber: 1, Text: "ciao"},
+		{LineNumber: 3, Text: "pippo"},
+	}
+
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("matches = %#v, want %#v", got, want)
+	}
+}
+
+func TestFindLinesInvertMatchWithIgnoreCase(t *testing.T) {
+	lines := []string{
+		"Hello world",
+		"hello again",
+		"bye",
+	}
+
+	got := FindLines(lines, "hello", Options{
+		IgnoreCase:  true,
+		InvertMatch: true,
+	})
+	want := []Match{
+		{LineNumber: 3, Text: "bye"},
+	}
+
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("matches = %#v, want %#v", got, want)
+	}
+}
