@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -24,6 +25,80 @@ func TestRunPrintsMatchingLines(t *testing.T) {
 	}
 
 	want := "hello world\nhello again\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithBasicFixture(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"hello", fixturePath(t, "basic.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "hello world\nhello again\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithAbsentPattern(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"missing", fixturePath(t, "basic.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	if stdout.String() != "" {
+		t.Fatalf("stdout = %q, want empty string", stdout.String())
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithEmptyFixture(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"hello", fixturePath(t, "empty.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	if stdout.String() != "" {
+		t.Fatalf("stdout = %q, want empty string", stdout.String())
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithSingleLineFixture(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"hello", fixturePath(t, "single-line.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "hello world\n"
 	if stdout.String() != want {
 		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
 	}
@@ -99,4 +174,15 @@ func TestFileErrorMessageForPermissionDenied(t *testing.T) {
 	if got != want {
 		t.Fatalf("message = %q, want %q", got, want)
 	}
+}
+
+func fixturePath(t *testing.T, name string) string {
+	t.Helper()
+
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot resolve test file path")
+	}
+
+	return filepath.Join(filepath.Dir(file), "..", "..", "tests", "fixtures", name)
 }
