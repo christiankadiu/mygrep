@@ -1,0 +1,35 @@
+package cli
+
+import (
+	"errors"
+	"testing"
+)
+
+func TestParse(t *testing.T) {
+	got, err := Parse([]string{"hello", "file.txt"})
+	if err != nil {
+		t.Fatalf("Parse returned error: %v", err)
+	}
+
+	if got.Pattern != "hello" {
+		t.Fatalf("Pattern = %q, want %q", got.Pattern, "hello")
+	}
+
+	if got.FilePath != "file.txt" {
+		t.Fatalf("FilePath = %q, want %q", got.FilePath, "file.txt")
+	}
+}
+
+func TestParseRejectsMissingArguments(t *testing.T) {
+	_, err := Parse([]string{"hello"})
+	if !errors.Is(err, ErrInvalidArgumentCount) {
+		t.Fatalf("error = %v, want %v", err, ErrInvalidArgumentCount)
+	}
+}
+
+func TestParseRejectsExtraArguments(t *testing.T) {
+	_, err := Parse([]string{"hello", "file.txt", "extra"})
+	if !errors.Is(err, ErrInvalidArgumentCount) {
+		t.Fatalf("error = %v, want %v", err, ErrInvalidArgumentCount)
+	}
+}
