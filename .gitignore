@@ -1,0 +1,23 @@
+# Local configuration
+.env
+.env.*
+*.local
+
+# Build artifacts
+bin/
+build/
+dist/
+coverage/
+*.test
+*.prof
+coverage.out
+
+# Generated benchmark data
+benchmarks/generated/
+
+# Editor and operating system files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
