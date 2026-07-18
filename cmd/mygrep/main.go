@@ -32,7 +32,7 @@ func run(args []string, stdout io.Writer, stderr io.Writer) int {
 
 	lines, err := fileio.ReadLines(config.FilePath)
 	if err != nil {
-		fmt.Fprintf(stderr, "mygrep: %v\n", err)
+		fmt.Fprintln(stderr, fileErrorMessage(config.FilePath, err))
 		return 1
 	}
 
@@ -40,4 +40,15 @@ func run(args []string, stdout io.Writer, stderr io.Writer) int {
 	fmt.Fprint(stdout, output.Plain(matches))
 
 	return 0
+}
+
+func fileErrorMessage(path string, err error) string {
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+		return fmt.Sprintf("mygrep: cannot read %s: file does not exist", path)
+	case errors.Is(err, os.ErrPermission):
+		return fmt.Sprintf("mygrep: cannot read %s: permission denied", path)
+	default:
+		return fmt.Sprintf("mygrep: cannot read %s: %v", path, err)
+	}
 }

@@ -70,3 +70,33 @@ func TestRunRejectsEmptyPattern(t *testing.T) {
 		t.Fatalf("stderr = %q, want %q", stderr.String(), want)
 	}
 }
+
+func TestRunReportsMissingFile(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	path := filepath.Join(t.TempDir(), "missing.txt")
+
+	code := run([]string{"hello", path}, &stdout, &stderr)
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1", code)
+	}
+
+	if stdout.String() != "" {
+		t.Fatalf("stdout = %q, want empty string", stdout.String())
+	}
+
+	want := "mygrep: cannot read " + path + ": file does not exist\n"
+	if stderr.String() != want {
+		t.Fatalf("stderr = %q, want %q", stderr.String(), want)
+	}
+}
+
+func TestFileErrorMessageForPermissionDenied(t *testing.T) {
+	got := fileErrorMessage("file.txt", os.ErrPermission)
+	want := "mygrep: cannot read file.txt: permission denied"
+
+	if got != want {
+		t.Fatalf("message = %q, want %q", got, want)
+	}
+}
