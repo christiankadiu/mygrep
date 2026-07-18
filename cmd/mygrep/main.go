@@ -37,9 +37,17 @@ func run(args []string, stdout io.Writer, stderr io.Writer) int {
 	}
 
 	matches := search.FindLines(lines, config.Pattern)
-	fmt.Fprint(stdout, output.Plain(matches))
+	fmt.Fprint(stdout, formatMatches(matches, config.Options))
 
 	return 0
+}
+
+func formatMatches(matches []search.Match, options cli.Options) string {
+	if options.ShowLineNumbers {
+		return output.WithLineNumbers(matches)
+	}
+
+	return output.Plain(matches)
 }
 
 func fileErrorMessage(path string, err error) string {

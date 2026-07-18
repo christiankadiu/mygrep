@@ -53,6 +53,25 @@ func TestRunWithBasicFixture(t *testing.T) {
 	}
 }
 
+func TestRunWithLineNumberFlag(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"-n", "hello", fixturePath(t, "basic.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "2: hello world\n4: hello again\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
 func TestRunWithAbsentPattern(t *testing.T) {
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
