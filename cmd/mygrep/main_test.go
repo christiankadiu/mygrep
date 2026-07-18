@@ -224,6 +224,85 @@ func TestRunWithCountOnlyAndLineNumberFlags(t *testing.T) {
 	}
 }
 
+func TestRunWithListFileOnlyFlag(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+	path := fixturePath(t, "basic.txt")
+
+	code := run([]string{"-l", "hello", path}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := path + "\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithListFileOnlyFlagWithoutMatches(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+	path := fixturePath(t, "basic.txt")
+
+	code := run([]string{"-l", "missing", path}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	if stdout.String() != "" {
+		t.Fatalf("stdout = %q, want empty string", stdout.String())
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithListFileOnlyAndCaseInsensitiveFlags(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+	path := fixturePath(t, "mixed-case.txt")
+
+	code := run([]string{"-l", "-i", "hello", path}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := path + "\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithListFileOnlyAndCountOnlyFlags(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+	path := fixturePath(t, "basic.txt")
+
+	code := run([]string{"-l", "-c", "hello", path}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := path + "\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
 func TestRunWithAbsentPattern(t *testing.T) {
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer

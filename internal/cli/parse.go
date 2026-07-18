@@ -19,6 +19,7 @@ type Options struct {
 	IgnoreCase      bool
 	InvertMatch     bool
 	CountOnly       bool
+	ListFileOnly    bool
 }
 
 func Parse(args []string) (Config, error) {
@@ -38,6 +39,9 @@ parseFlags:
 			args = args[1:]
 		case "-c":
 			options.CountOnly = true
+			args = args[1:]
+		case "-l":
+			options.ListFileOnly = true
 			args = args[1:]
 		default:
 			break parseFlags

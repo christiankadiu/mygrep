@@ -34,6 +34,10 @@ func TestParse(t *testing.T) {
 	if got.Options.CountOnly {
 		t.Fatal("CountOnly = true, want false")
 	}
+
+	if got.Options.ListFileOnly {
+		t.Fatal("ListFileOnly = true, want false")
+	}
 }
 
 func TestParseLineNumberFlag(t *testing.T) {
@@ -132,8 +136,27 @@ func TestParseCountOnlyFlag(t *testing.T) {
 	}
 }
 
+func TestParseListFileOnlyFlag(t *testing.T) {
+	got, err := Parse([]string{"-l", "hello", "file.txt"})
+	if err != nil {
+		t.Fatalf("Parse returned error: %v", err)
+	}
+
+	if got.Pattern != "hello" {
+		t.Fatalf("Pattern = %q, want %q", got.Pattern, "hello")
+	}
+
+	if got.FilePath != "file.txt" {
+		t.Fatalf("FilePath = %q, want %q", got.FilePath, "file.txt")
+	}
+
+	if !got.Options.ListFileOnly {
+		t.Fatal("ListFileOnly = false, want true")
+	}
+}
+
 func TestParseCombinedFlags(t *testing.T) {
-	got, err := Parse([]string{"-n", "-i", "-v", "-c", "hello", "file.txt"})
+	got, err := Parse([]string{"-n", "-i", "-v", "-c", "-l", "hello", "file.txt"})
 	if err != nil {
 		t.Fatalf("Parse returned error: %v", err)
 	}
@@ -152,6 +175,10 @@ func TestParseCombinedFlags(t *testing.T) {
 
 	if !got.Options.CountOnly {
 		t.Fatal("CountOnly = false, want true")
+	}
+
+	if !got.Options.ListFileOnly {
+		t.Fatal("ListFileOnly = false, want true")
 	}
 }
 

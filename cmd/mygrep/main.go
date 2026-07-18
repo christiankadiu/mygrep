@@ -40,12 +40,16 @@ func run(args []string, stdout io.Writer, stderr io.Writer) int {
 		IgnoreCase:  config.Options.IgnoreCase,
 		InvertMatch: config.Options.InvertMatch,
 	})
-	fmt.Fprint(stdout, formatMatches(matches, config.Options))
+	fmt.Fprint(stdout, formatMatches(matches, config.FilePath, config.Options))
 
 	return 0
 }
 
-func formatMatches(matches []search.Match, options cli.Options) string {
+func formatMatches(matches []search.Match, filePath string, options cli.Options) string {
+	if options.ListFileOnly {
+		return output.FileName(filePath, matches)
+	}
+
 	if options.CountOnly {
 		return output.Count(matches)
 	}

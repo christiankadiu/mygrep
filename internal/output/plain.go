@@ -31,3 +31,11 @@ func WithLineNumbers(matches []search.Match) string {
 func Count(matches []search.Match) string {
 	return fmt.Sprintf("%d\n", len(matches))
 }
+
+func FileName(path string, matches []search.Match) string {
+	if len(matches) == 0 {
+		return ""
+	}
+
+	return path + "\n"
+}
