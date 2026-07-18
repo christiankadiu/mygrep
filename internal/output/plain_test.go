@@ -70,3 +70,23 @@ func TestCountWithoutMatches(t *testing.T) {
 		t.Fatalf("output = %q, want %q", got, want)
 	}
 }
+
+func TestFileName(t *testing.T) {
+	matches := []search.Match{
+		{LineNumber: 2, Text: "hello world"},
+	}
+
+	got := FileName("file.txt", matches)
+	want := "file.txt\n"
+
+	if got != want {
+		t.Fatalf("output = %q, want %q", got, want)
+	}
+}
+
+func TestFileNameWithoutMatches(t *testing.T) {
+	got := FileName("file.txt", nil)
+	if got != "" {
+		t.Fatalf("output = %q, want empty string", got)
+	}
+}
