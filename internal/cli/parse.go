@@ -16,14 +16,24 @@ type Config struct {
 
 type Options struct {
 	ShowLineNumbers bool
+	IgnoreCase      bool
 }
 
 func Parse(args []string) (Config, error) {
 	options := Options{}
 
-	if len(args) > 0 && args[0] == "-n" {
-		options.ShowLineNumbers = true
-		args = args[1:]
+parseFlags:
+	for len(args) > 0 {
+		switch args[0] {
+		case "-n":
+			options.ShowLineNumbers = true
+			args = args[1:]
+		case "-i":
+			options.IgnoreCase = true
+			args = args[1:]
+		default:
+			break parseFlags
+		}
 	}
 
 	if len(args) != 2 {

@@ -72,6 +72,44 @@ func TestRunWithLineNumberFlag(t *testing.T) {
 	}
 }
 
+func TestRunWithCaseInsensitiveFlag(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"-i", "hello", fixturePath(t, "mixed-case.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "Hello world\nhello again\nHELLO THERE\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
+func TestRunWithLineNumberAndCaseInsensitiveFlags(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"-n", "-i", "hello", fixturePath(t, "mixed-case.txt")}, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0", code)
+	}
+
+	want := "1: Hello world\n2: hello again\n3: HELLO THERE\n"
+	if stdout.String() != want {
+		t.Fatalf("stdout = %q, want %q", stdout.String(), want)
+	}
+
+	if stderr.String() != "" {
+		t.Fatalf("stderr = %q, want empty string", stderr.String())
+	}
+}
+
 func TestRunWithAbsentPattern(t *testing.T) {
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer

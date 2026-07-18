@@ -22,6 +22,10 @@ func TestParse(t *testing.T) {
 	if got.Options.ShowLineNumbers {
 		t.Fatal("ShowLineNumbers = true, want false")
 	}
+
+	if got.Options.IgnoreCase {
+		t.Fatal("IgnoreCase = true, want false")
+	}
 }
 
 func TestParseLineNumberFlag(t *testing.T) {
@@ -40,6 +44,44 @@ func TestParseLineNumberFlag(t *testing.T) {
 
 	if !got.Options.ShowLineNumbers {
 		t.Fatal("ShowLineNumbers = false, want true")
+	}
+
+	if got.Options.IgnoreCase {
+		t.Fatal("IgnoreCase = true, want false")
+	}
+}
+
+func TestParseCaseInsensitiveFlag(t *testing.T) {
+	got, err := Parse([]string{"-i", "hello", "file.txt"})
+	if err != nil {
+		t.Fatalf("Parse returned error: %v", err)
+	}
+
+	if got.Pattern != "hello" {
+		t.Fatalf("Pattern = %q, want %q", got.Pattern, "hello")
+	}
+
+	if got.FilePath != "file.txt" {
+		t.Fatalf("FilePath = %q, want %q", got.FilePath, "file.txt")
+	}
+
+	if !got.Options.IgnoreCase {
+		t.Fatal("IgnoreCase = false, want true")
+	}
+}
+
+func TestParseCombinedFlags(t *testing.T) {
+	got, err := Parse([]string{"-n", "-i", "hello", "file.txt"})
+	if err != nil {
+		t.Fatalf("Parse returned error: %v", err)
+	}
+
+	if !got.Options.ShowLineNumbers {
+		t.Fatal("ShowLineNumbers = false, want true")
+	}
+
+	if !got.Options.IgnoreCase {
+		t.Fatal("IgnoreCase = false, want true")
 	}
 }
 
