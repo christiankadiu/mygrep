@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -20,6 +21,11 @@ func main() {
 func run(args []string, stdout io.Writer, stderr io.Writer) int {
 	config, err := cli.Parse(args)
 	if err != nil {
+		if errors.Is(err, cli.ErrEmptyPattern) {
+			fmt.Fprintln(stderr, "mygrep: empty pattern")
+			return 2
+		}
+
 		fmt.Fprintln(stderr, usage)
 		return 2
 	}

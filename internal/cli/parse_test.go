@@ -33,3 +33,17 @@ func TestParseRejectsExtraArguments(t *testing.T) {
 		t.Fatalf("error = %v, want %v", err, ErrInvalidArgumentCount)
 	}
 }
+
+func TestParseRejectsEmptyPattern(t *testing.T) {
+	_, err := Parse([]string{"", "file.txt"})
+	if !errors.Is(err, ErrEmptyPattern) {
+		t.Fatalf("error = %v, want %v", err, ErrEmptyPattern)
+	}
+}
+
+func TestParseRejectsBlankPattern(t *testing.T) {
+	_, err := Parse([]string{"  ", "file.txt"})
+	if !errors.Is(err, ErrEmptyPattern) {
+		t.Fatalf("error = %v, want %v", err, ErrEmptyPattern)
+	}
+}

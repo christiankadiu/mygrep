@@ -32,3 +32,41 @@ func TestRunPrintsMatchingLines(t *testing.T) {
 		t.Fatalf("stderr = %q, want empty string", stderr.String())
 	}
 }
+
+func TestRunRejectsMissingArguments(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run(nil, &stdout, &stderr)
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2", code)
+	}
+
+	if stdout.String() != "" {
+		t.Fatalf("stdout = %q, want empty string", stdout.String())
+	}
+
+	want := usage + "\n"
+	if stderr.String() != want {
+		t.Fatalf("stderr = %q, want %q", stderr.String(), want)
+	}
+}
+
+func TestRunRejectsEmptyPattern(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	code := run([]string{"", "file.txt"}, &stdout, &stderr)
+	if code != 2 {
+		t.Fatalf("exit code = %d, want 2", code)
+	}
+
+	if stdout.String() != "" {
+		t.Fatalf("stdout = %q, want empty string", stdout.String())
+	}
+
+	want := "mygrep: empty pattern\n"
+	if stderr.String() != want {
+		t.Fatalf("stderr = %q, want %q", stderr.String(), want)
+	}
+}
