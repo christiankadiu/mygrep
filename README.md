@@ -4,11 +4,17 @@ Small command-line tool for searching text in files.
 
 ## Build
 
+Requires Go (the module declares Go 1.19). The CLI uses only the Go standard library.
+
 ```sh
 go build -o bin/mygrep ./cmd/mygrep
 ```
 
 ## Usage
+
+The pattern is a literal substring. A completed search exits with status 0,
+including when no lines match. I/O errors return 1 and invalid arguments return 2.
+The CLI reads the entire input file into memory.
 
 ```sh
 mygrep [flags] PATTERN FILE
@@ -50,7 +56,7 @@ go test ./...
 
 ## Benchmark data
 
-Generate a larger input file:
+Generate a larger input file (the generator overwrites the output path):
 
 ```sh
 go run ./benchmarks/generate -out benchmarks/generated/large.txt -lines 1000000 -pattern hello -match-every 10
@@ -60,14 +66,19 @@ Build and compare output with `grep`:
 
 ```sh
 go build -o bin/mygrep ./cmd/mygrep
-bin/mygrep hello benchmarks/generated/large.txt > /tmp/mygrep.out
-grep hello benchmarks/generated/large.txt > /tmp/grep.out
-diff /tmp/mygrep.out /tmp/grep.out
+(
+  set -e
+  results=$(mktemp -d)
+  trap 'rm -rf "$results"' EXIT
+  bin/mygrep hello benchmarks/generated/large.txt > "$results/mygrep.out"
+  grep hello benchmarks/generated/large.txt > "$results/grep.out"
+  diff "$results/mygrep.out" "$results/grep.out"
+)
 ```
 
 Measure runtime:
 
 ```sh
-time bin/mygrep hello benchmarks/generated/large.txt > /tmp/mygrep.out
-time grep hello benchmarks/generated/large.txt > /tmp/grep.out
+time bin/mygrep hello benchmarks/generated/large.txt > /dev/null
+time grep hello benchmarks/generated/large.txt > /dev/null
 ```

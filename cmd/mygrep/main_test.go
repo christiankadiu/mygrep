@@ -2,11 +2,22 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
 )
+
+func TestRunReportsOutputError(t *testing.T) {
+	reader, writer := io.Pipe()
+	reader.Close()
+	defer writer.Close()
+	var stderr bytes.Buffer
+	if code := run([]string{"hello", fixturePath(t, "basic.txt")}, writer, &stderr); code != 1 || stderr.Len() == 0 {
+		t.Fatalf("write error: code = %d, stderr = %q", code, stderr.String())
+	}
+}
 
 func TestRunPrintsMatchingLines(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "sample.txt")

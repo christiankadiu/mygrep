@@ -12,7 +12,7 @@ import (
 	"mygrep/internal/search"
 )
 
-const usage = "usage: mygrep PATTERN FILE"
+const usage = "usage: mygrep [flags] PATTERN FILE"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -40,7 +40,10 @@ func run(args []string, stdout io.Writer, stderr io.Writer) int {
 		IgnoreCase:  config.Options.IgnoreCase,
 		InvertMatch: config.Options.InvertMatch,
 	})
-	fmt.Fprint(stdout, formatMatches(matches, config.FilePath, config.Options))
+	if _, err := fmt.Fprint(stdout, formatMatches(matches, config.FilePath, config.Options)); err != nil {
+		fmt.Fprintf(stderr, "mygrep: cannot write output: %v\n", err)
+		return 1
+	}
 
 	return 0
 }

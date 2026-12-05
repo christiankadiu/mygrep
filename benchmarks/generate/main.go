@@ -42,8 +42,14 @@ func run(outputPath string, lines int, pattern string, matchEvery int) error {
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	if err := writeLines(file, lines, pattern, matchEvery); err != nil {
+		file.Close()
+		return err
+	}
+	return file.Close()
+}
 
+func writeLines(file *os.File, lines int, pattern string, matchEvery int) error {
 	writer := bufio.NewWriter(file)
 	for i := 1; i <= lines; i++ {
 		if i%matchEvery == 0 {
